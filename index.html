@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>蔡仕华的浪漫生日惊喜</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #ffe6f0;
+  font-family: "Arial", sans-serif;
+  overflow: hidden;
+}
+
+#tip { position: absolute; top: 5%; width: 100%; text-align: center; font-size: 14px; color: #a33; }
+
+.cake-container {
+  position: relative;
+  width: 250px;
+  height: 250px;
+  perspective: 800px;
+}
+
+.cake {
+  width: 150px;
+  height: 120px;
+  background: linear-gradient(#ffb3c6, #ff80aa);
+  border-radius: 15px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+  transform-style: preserve-3d;
+  transform: rotateX(10deg) rotateY(-10deg);
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%) rotateX(10deg) rotateY(-10deg);
+  transition: transform 0.3s;
+}
+
+.cake:hover { transform: translateX(-50%) rotateX(0deg) rotateY(0deg) scale(1.05); }
+
+@keyframes bounce {
+  0% { transform: translateX(-50%) translateY(0) rotateX(10deg) rotateY(-10deg); }
+  30% { transform: translateX(-50%) translateY(-15px) rotateX(10deg) rotateY(-10deg); }
+  50% { transform: translateX(-50%) translateY(0) rotateX(10deg) rotateY(-10deg); }
+  70% { transform: translateX(-50%) translateY(-7px) rotateX(10deg) rotateY(-10deg); }
+  100% { transform: translateX(-50%) translateY(0) rotateX(10deg) rotateY(-10deg); }
+}
+
+@keyframes sparkleColor {
+  0% { box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2), 0 0 10px red; }
+  25% { box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2), 0 0 10px orange; }
+  50% { box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2), 0 0 10px yellow; }
+  75% { box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2), 0 0 10px lime; }
+  100% { box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2), 0 0 10px violet; }
+}
+
+.cake-layer {
+  position: absolute;
+  width: 100%;
+  height: 30px;
+  background: linear-gradient(#ffcccc, #ff99b3);
+  border-radius: 15px;
+  bottom: 0;
+  box-shadow: inset 0 -3px 5px rgba(0,0,0,0.2);
+}
+.cake-layer:nth-child(2) { bottom: 30px; }
+.cake-layer:nth-child(3) { bottom: 60px; }
+
+.candle {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  width: 8px;
+  height: 25px;
+  background: #fff;
+  border-radius: 3px;
+  transform: translateX(-50%);
+  cursor: pointer;
+  z-index: 2;
+}
+.flame {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 10px;
+  height: 15px;
+  background: radial-gradient(circle, #fffa70 0%, #ff7a00 80%);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  animation: flicker 0.3s infinite alternate;
+}
+@keyframes flicker {
+  0% { transform: translateX(-50%) scaleY(1); opacity: 1; }
+  100% { transform: translateX(-50%) scaleY(0.8); opacity: 0.8; }
+}
+
+.flower {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: radial-gradient(circle, #ff69b4 0%, #ff1493 100%);
+  border-radius: 50%;
+  top: 10px;
+  left: 10px;
+  cursor: pointer;
+  transition: transform 0.3s;
+  z-index: 3;
+}
+.flower:active { transform: scale(1.2); }
+
+#letter {
+  position: absolute;
+  top: 60%;
+  width: 90%;
+  max-width: 400px;
+  text-align: center;
+  font-size: 18px;
+  color: #d63384;
+  white-space: pre-line;
+  opacity: 0;
+  background-color: white;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+.particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: rise 0.8s ease-out forwards;
+}
+@keyframes rise {
+  0% { opacity: 1; transform: translate(0,0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.5); }
+}
+</style>
+</head>
+<body>
+<div id="tip">点击蜡烛吹灭它，看看惊喜！</div>
+<div class="cake-container">
+  <div class="cake" id="cake">
+    <div class="cake-layer"></div>
+    <div class="cake-layer"></div>
+    <div class="cake-layer"></div>
+    <div class="candle" id="candle">
+      <div class="flame" id="flame"></div>
+    </div>
+  </div>
+  <div class="flower" id="flower"></div>
+  <div id="letter"></div>
+</div>
+
+<script>
+// 花拖动 - 手机触控
+const flower = document.getElementById("flower");
+let isDragging = false;
+flower.addEventListener("touchstart", () => { isDragging = true; });
+flower.addEventListener("touchend", () => { isDragging = false; });
+flower.addEventListener("touchmove", (e) => {
+  if(isDragging){
+    const touch = e.touches[0];
+    const rect = flower.parentElement.getBoundingClientRect();
+    let x = touch.clientX - rect.left - flower.offsetWidth/2;
+    let y = touch.clientY - rect.top - flower.offsetHeight/2;
+    x = Math.max(0, Math.min(rect.width - flower.offsetWidth, x));
+    y = Math.max(0, Math.min(rect.height - flower.offsetHeight, y));
+    flower.style.left = x + "px";
+    flower.style.top = y + "px";
+  }
+});
+
+const candle = document.getElementById("candle");
+const flame = document.getElementById("flame");
+const cake = document.getElementById("cake");
+const layers = document.querySelectorAll(".cake-layer");
+const letter = document.getElementById("letter");
+const confession = `亲爱的蔡仕华，
+
+今天是你的生日🎂，
+我想告诉你一件事：
+我真的很爱你💖
+希望每一年我们都能这样幸福。
+
+—— 永远爱你的我`;
+
+candle.addEventListener("click", () => {
+  flame.style.display = "none"; 
+  cake.style.animation = "bounce 1s ease";
+  layers.forEach(layer => {
+    layer.style.animation = "sparkleColor 1s linear"; 
+  });
+  showLetter(confession);
+  launchFireworks();
+});
+
+function showLetter(text){
+  letter.style.opacity = 1;
+  let i = 0;
+  letter.textContent = "";
+  const timer = setInterval(() => {
+    letter.textContent += text[i];
+    i++;
+    if(i >= text.length) clearInterval(timer);
+  }, 50);
+}
+
+function launchFireworks(){
+  const container = document.querySelector(".cake-container");
+  for(let i=0;i<20;i++){
+    const p = document.createElement("div");
+    p.className = "particle";
+    p.style.backgroundColor = `hsl(${Math.random()*360}, 80%, 60%)`;
+    p.style.left = "50%";
+    p.style.top = "-30px";
+    p.style.setProperty('--dx', `${(Math.random()-0.5)*100}px`);
+    p.style.setProperty('--dy', `${-(Math.random()*120 + 50)}px`);
+    container.appendChild(p);
+    setTimeout(()=>container.removeChild(p),800);
+  }
+}
+</script>
+</body>
+</html>
